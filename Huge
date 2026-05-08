@@ -1,0 +1,35 @@
+-- Standard Auto-Hatch boilerplate
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+-- You must identify the specific remote used for hatching. 
+-- In PS99, look inside ReplicatedStorage -> RemoteEvents
+local function getHatchRemote()
+    local remotes = ReplicatedStorage:FindFirstChild("RemoteEvents")
+    if remotes then
+        return remotes:FindFirstChild("HatchEgg") -- Name changes, verify this in the explorer
+    end
+    return nil
+end
+
+local HatchRemote = getHatchRemote()
+
+local function startAutoHatch(eggName, amount)
+    if not HatchRemote then 
+        warn("Remote not found. Update the path.")
+        return 
+    end
+
+    spawn(function()
+        while true do
+            -- Most remotes take the egg name and the quantity as arguments
+            HatchRemote:FireServer(eggName, amount)
+            task.wait(0.1) -- Throttle to avoid rate limiting
+        end
+    end)
+end
+
+-- Example execution: 
+-- startAutoHatch("Egg 1", 1)
+
+task.wait("0.2")
